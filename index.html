@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+    <style>
+        /* Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #ff0066, #6600ff, #00ffff, #ffcc00);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .calculator-name {
+            text-align: center;
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 10px #000;
+        }
+
+        .display {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 2rem;
+            text-align: right;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 60px;
+            word-wrap: break-word;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s, background 0.3s;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Button Colors */
+        .number {
+            background: rgba(0, 255, 255, 0.25);
+        }
+
+        .operator {
+            background: rgba(255, 0, 255, 0.25);
+            color: #000;
+        }
+
+        .function {
+            background: rgba(255, 255, 0, 0.25);
+            color: #000;
+        }
+
+        /* Confetti container */
+        .confetti {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            opacity: 0.8;
+            transform: rotate(45deg);
+            animation: fall 2s linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(300px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Sparkle trail */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: yellow;
+            pointer-events: none;
+            animation: sparkleAnim 0.6s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                transform: scale(1) translate(0, 0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0) translate(30px, -30px);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .display {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+
+            button {
+                padding: 15px;
+                font-size: 1.3rem;
+            }
+
+            .calculator-name {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <div class="calculator-name">My Calculator</div>
+        <div id="display" class="display">0</div>
+        <div class="buttons">
+            <button class="function" onclick="clearDisplay(event)">AC</button>
+            <button class="function" onclick="deleteLast(event)">C</button>
+            <button class="operator" onclick="appendOperator('%', event)">%</button>
+            <button class="operator" onclick="appendOperator('/', event)">÷</button>
+
+            <button class="number" onclick="appendNumber('7', event)">7</button>
+            <button class="number" onclick="appendNumber('8', event)">8</button>
+            <button class="number" onclick="appendNumber('9', event)">9</button>
+            <button class="operator" onclick="appendOperator('*', event)">×</button>
+
+            <button class="number" onclick="appendNumber('4', event)">4</button>
+            <button class="number" onclick="appendNumber('5', event)">5</button>
+            <button class="number" onclick="appendNumber('6', event)">6</button>
+            <button class="operator" onclick="appendOperator('-', event)">-</button>
+
+            <button class="number" onclick="appendNumber('1', event)">1</button>
+            <button class="number" onclick="appendNumber('2', event)">2</button>
+            <button class="number" onclick="appendNumber('3', event)">3</button>
+            <button class="operator" onclick="appendOperator('+', event)">+</button>
+
+            <button class="number" onclick="appendNumber('0', event)">0</button>
+            <button class="number" onclick="appendNumber('.', event)">.</button>
+            <button class="operator" onclick="calculateResult(event)">=</button>
+            <button class="operator" onclick="appendOperator('^', event)">^</button>
+        </div>
+        <div class="confetti" id="confetti"></div>
+    </div>
+
+    <!-- Sound -->
+    <audio id="clickSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '';
+        let clickSound = document.getElementById('clickSound');
+
+        function playClick(event) {
+            clickSound.currentTime = 0;
+            clickSound.play();
+            createSparkle(event);
+        }
+
+        function createSparkle(event) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            document.body.appendChild(sparkle);
+            sparkle.style.left = event.clientX + 'px';
+            sparkle.style.top = event.clientY + 'px';
+            setTimeout(() => sparkle.remove(), 600);
+        }
+
+        function appendNumber(num, event) {
+            playClick(event);
+            if (currentInput === '0') currentInput = '';
+            currentInput += num;
+            display.innerText = currentInput;
+        }
+
+        function appendOperator(op, event) {
+            playClick(event);
+            if (currentInput === '') return;
+            currentInput += op;
+            display.innerText = currentInput;
+        }
+
+        function clearDisplay(event) {
+            playClick(event);
+            currentInput = '';
+            display.innerText = '0';
+        }
+
+        function deleteLast(event) {
+            playClick(event);
+            currentInput = currentInput.slice(0, -1);
+            display.innerText = currentInput || '0';
+        }
+
+        function calculateResult(event) {
+            playClick(event);
+            try {
+                let result = currentInput.replace('^', '**');
+                let res = eval(result);
+                display.innerText = res;
+                currentInput = res.toString();
+                showConfetti();
+            } catch {
+                display.innerText = 'Error';
+                currentInput = '';
+            }
+        }
+
+        function showConfetti() {
+            const confettiContainer = document.getElementById('confetti');
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti-piece');
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confettiContainer.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 2000);
+            }
+        }
+    </script>
+
+</body>
+
+</html>
